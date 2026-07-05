@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>CozyFocus</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      transition: background 0.5s, color 0.5s;
+      overflow: hidden;
+    }
+
+    body.light {
+      background: linear-gradient(to top, #a1c4fd, #c2e9fb);
+      color: #222;
+    }
+
+    body.dark {
+      background: #0b0f1a;
+      color: white;
+    }
+
+    .center {
+      text-align: center;
+      position: relative;
+      z-index: 2;
+      padding-top: 40px;
+    }
+
+    button {
+      padding: 10px 15px;
+      margin: 5px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+    }
+
+    #timer {
+      font-size: 50px;
+      margin: 15px;
+    }
+
+    #quote {
+      margin-top: 15px;
+      font-style: italic;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .star, .cloud {
+      position: absolute;
+    }
+
+    .star {
+      width: 2px;
+      height: 2px;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle 2s infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: 0.2; }
+      to { opacity: 1; }
+    }
+
+    .cloud {
+      width: 120px;
+      height: 60px;
+      background: white;
+      border-radius: 50px;
+      opacity: 0.5;
+      animation: moveClouds 25s linear infinite;
+    }
+
+    @keyframes moveClouds {
+      0% { left: -200px; }
+      100% { left: 110%; }
+    }
+  </style>
+</head>
+
+<body class="light">
+
+<div class="center" id="main">
+
+  <h1>🌿 CozyFocus</h1>
+
+  <h2 id="timer">25:00</h2>
+
+  <button onclick="startPomodoro()">▶ Start</button>
+  <button onclick="pausePomodoro()">⏸ Pause</button>
+  <button onclick="resetPomodoro()">🔄 Reset</button>
+
+  <br>
+
+  <button onclick="toggleMode()">🌗 Mode</button>
+  <button onclick="toggleFocus()">🎯 Focus Mode</button>
+
+  <br>
+
+  <button onclick="toggleSound('rain')">🌧️ Rain</button>
+  <button onclick="toggleSound('cafe')">☕ Café</button>
+
+  <p id="quote">“Small steps still move you forward.”</p>
+  <button onclick="newQuote()">💬 New Quote</button>
+
+</div>
+
+<!-- AUDIO -->
+<audio id="rain" loop>
+  <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_2b6f6f6b1b.mp3">
+</audio>
+
+<audio id="cafe" loop>
+  <source src="https://cdn.pixabay.com/audio/2022/10/16/audio_6b9b6a3f5a.mp3">
+</audio>
+
+<script>
+let timeLeft = 25 * 60;
+let timerInterval = null;
+let isBreak = false;
+
+function updateDisplay() {
+  let min = Math.floor(timeLeft / 60);
+  let sec = timeLeft % 60;
+  document.getElementById("timer").innerText =
+    `${min}:${sec < 10 ? "0" : ""}${sec}`;
+}
+
+function startPomodoro() {
+  if (timerInterval) return;
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateDisplay();
+
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+
+      if (!isBreak) {
+        alert("Break time ☕");
+        timeLeft = 5 * 60;
+      } else {
+        alert("Back to focus 🌿");
+        timeLeft = 25 * 60;
+      }
+
+      isBreak = !isBreak;
+      startPomodoro();
+    }
+  }, 1000);
+}
+
+function pausePomodoro() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+}
+
+function resetPomodoro() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  timeLeft = 25 * 60;
+  isBreak = false;
+  updateDisplay();
+}
+
+function toggleMode() {
+  document.body.classList.toggle("dark");
+  document.body.classList.toggle("light");
+}
+
+function toggleFocus() {
+  document.getElementById("main").classList.toggle("hidden");
+}
+
+function toggleSound(type) {
+  document.getElementById("rain").pause();
+  document.getElementById("cafe").pause();
+
+  if (type === "rain") document.getElementById("rain").play();
+  if (type === "cafe") document.getElementById("cafe").play();
+}
+
+const quotes = [
+  "Small steps still move you forward.",
+  "You don’t have to be perfect, just consistent.",
+  "Focus on what you can control.",
+  "One page at a time.",
+  "Progress, not perfection."
+];
+
+function newQuote() {
+  let r = Math.floor(Math.random() * quotes.length);
+  document.getElementById("quote").innerText = quotes[r];
+}
+
+// background stars
+for (let i = 0; i < 40; i++) {
+  let star = document.createElement("div");
+  star.className = "star";
+  star.style.top = Math.random() * window.innerHeight + "px";
+  star.style.left = Math.random() * window.innerWidth + "px";
+  document.body.appendChild(star);
+}
+
+// clouds
+for (let i = 0; i < 4; i++) {
+  let cloud = document.createElement("div");
+  cloud.className = "cloud";
+  cloud.style.top = Math.random() * 200 + "px";
+  cloud.style.animationDuration = (15 + Math.random() * 20) + "s";
+  document.body.appendChild(cloud);
+}
+
+updateDisplay();
+</script>
+
+</body>
+</html>
